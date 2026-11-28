@@ -44,7 +44,6 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 500m
               memory: 256Mi
       containers:
         - name: app
@@ -176,7 +175,6 @@ spec:
               cpu: 10m
               memory: 96Mi
             limits:
-              cpu: 500m
               memory: 320Mi
           volumeMounts:
             - name: stamx-ca
