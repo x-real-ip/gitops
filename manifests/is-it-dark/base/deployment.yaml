@@ -18,11 +18,29 @@ spec:
           image: ghcr.io/x-real-ip/is-it-dark:latest
           ports:
             - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            periodSeconds: 30
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           resources:
             limits:
               memory: "512Mi"
               cpu: "200m"
-            requests: {}
+            requests:
+              memory: "128Mi"
+              cpu: "10m"
           volumeMounts:
             - name: config
               mountPath: /app/config.yaml
