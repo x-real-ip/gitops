@@ -29,6 +29,22 @@ spec:
             - "-c"
             - until pg_isready -U paperless -h paperless-db-rw -p 5432 ;
               do sleep 2 ; done
+        # Python (requests) trusts only its own CA list, so Paperless could not
+        # reach Authentik. Add the stamx CA to that list for REQUESTS_CA_BUNDLE.
+        - name: ca-bundle
+          image: "ghcr.io/paperless-ngx/paperless-ngx:latest"
+          imagePullPolicy: IfNotPresent
+          command:
+            - "sh"
+            - "-c"
+            - cat "$(python3 -c 'import certifi; print(certifi.where())')"
+              /etc/ssl/stamx/ca.crt > /ca-bundle/ca-bundle.pem
+          volumeMounts:
+            - name: stamx-ca
+              mountPath: /etc/ssl/stamx
+              readOnly: true
+            - name: ca-bundle
+              mountPath: /ca-bundle
       containers:
         - name: paperless
           image: "ghcr.io/paperless-ngx/paperless-ngx:latest"
@@ -77,6 +93,9 @@ spec:
                 secretKeyRef:
                   name: paperless-secret
                   key: PAPERLESS_SECRET_KEY
+            # Sign in through Authentik (blueprint paperless.yaml: adults only).
+            # Link an existing Paperless user once, under My Profile → Connect;
+            # signups stay off so a sign-in never makes a second, empty account.
             - name: PAPERLESS_APPS
               value: "allauth.socialaccount.providers.openid_connect"
             - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
@@ -87,9 +106,11 @@ spec:
             - name: PAPERLESS_LOGOUT_REDIRECT_URL
               value: "https://auth.lan.stamx.nl/application/o/paperless/end-session/"
             - name: PAPERLESS_SOCIAL_AUTO_SIGNUP
-              value: "true"
+              value: "false"
             - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
-              value: "true"
+              value: "false"
+            - name: REQUESTS_CA_BUNDLE
+              value: /ca-bundle/ca-bundle.pem
           ports:
             - containerPort: 8000
               protocol: TCP
@@ -126,7 +147,15 @@ spec:
               mountPath: /usr/src/paperless/export
             - name: media
               mountPath: /usr/src/paperless/media
+            - name: ca-bundle
+              mountPath: /ca-bundle
+              readOnly: true
       volumes:
+        - name: stamx-ca
+          configMap:
+            name: stamx-ca
+        - name: ca-bundle
+          emptyDir: {}
         - name: consume
           persistentVolumeClaim:
             claimName: pvc-truenas-hdd-nfs-webdav

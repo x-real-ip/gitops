@@ -26,5 +26,6 @@ configMapGenerator:
       - blueprints/open-family-finance.yaml
       - blueprints/open-nutrilog.yaml
       - blueprints/open-strength.yaml
+      - blueprints/paperless.yaml
     options:
       disableNameSuffixHash: true
