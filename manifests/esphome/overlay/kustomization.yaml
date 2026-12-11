@@ -8,4 +8,4 @@ namespace: home-automation
 
 images:
 - name: ghcr.io/x-real-ip/esphome
-  newTag: 5390e417e9386d93ed7fe22c6f9a52a555e52794
+  newTag: f6aebd4fedd3e5dfe989487b906f9a77ad20ba19
