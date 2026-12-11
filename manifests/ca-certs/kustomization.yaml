@@ -1,0 +1,8 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The Stamx CA, for apps that call *.lan.stamx.nl over TLS (e.g. OIDC to
+# auth.lan.stamx.nl). Mount ConfigMap stamx-ca and set NODE_EXTRA_CA_CERTS.
+resources:
+  - stamx-ca-cert-tools.yaml

@@ -1,0 +1,19 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ca-certs
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/x-real-ip/gitops"
+    path: manifests/ca-certs
+    targetRevision: HEAD
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: tools
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

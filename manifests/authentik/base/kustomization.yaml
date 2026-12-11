@@ -13,3 +13,13 @@ helmCharts:
 resources:
   - cluster.yaml
   - sealedsecret.yaml
+
+# Blueprints: providers, applications and groups as code. The worker applies
+# every *.yaml key on start and whenever the ConfigMap changes (values.yaml,
+# blueprints.configMaps). Secrets come in through !Env from the authentik secret.
+configMapGenerator:
+  - name: authentik-blueprints
+    files:
+      - blueprints/open-family-finance.yaml
+    options:
+      disableNameSuffixHash: true
