@@ -1,0 +1,26 @@
+# Who may use which app. Put every person in adults or children; both count as
+# members of family. Bind an application to family (everyone) or to adults
+# (adults only). Members are managed in Authentik: this blueprint only sets the
+# groups and their parent, never their members.
+version: 1
+metadata:
+  name: Groups
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  - model: authentik_core.group
+    id: family
+    identifiers:
+      name: family
+  - model: authentik_core.group
+    identifiers:
+      name: adults
+    attrs:
+      parents:
+        - !KeyOf family
+  - model: authentik_core.group
+    identifiers:
+      name: children
+    attrs:
+      parents:
+        - !KeyOf family

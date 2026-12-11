@@ -101,12 +101,6 @@ spec:
                 configMapKeyRef:
                   name: open-family-finance-config
                   key: OIDC_CLIENT_ID
-            - name: ALLOWED_GROUPS
-              valueFrom:
-                configMapKeyRef:
-                  name: open-family-finance-config
-                  key: ALLOWED_GROUPS
-                  optional: true
             - name: NODE_EXTRA_CA_CERTS
               valueFrom:
                 configMapKeyRef:
