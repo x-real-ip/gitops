@@ -12,10 +12,12 @@ spec:
       sectionName: https
   hostnames:
     - seerr.lan.stamx.nl
-    - jellyseerr.lan.stamx.nl
   rules:
+    # Through Authentik's embedded outpost, which lets only adults in and
+    # proxies to seerr (manifests/authentik/base/blueprints/media.yaml).
     - backendRefs:
-        - name: seerr
+        - name: authentik-server
+          namespace: tools
           port: 80
       matches:
         - path:

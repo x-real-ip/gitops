@@ -14,6 +14,9 @@ spec:
       namespace: gateway-private
       sectionName: https
   rules:
+    # Through Authentik's embedded outpost, which lets only adults in and
+    # proxies to radarr (manifests/authentik/base/blueprints/media.yaml).
     - backendRefs:
-        - name: radarr
-          port: 7878
+        - name: authentik-server
+          namespace: tools
+          port: 80

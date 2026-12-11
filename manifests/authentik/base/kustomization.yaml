@@ -15,6 +15,7 @@ resources:
   - sealedsecret.yaml
   # Client secrets of the OAuth2 providers, read by the blueprints with !File.
   - sealedsecret-oidc-clients.yaml
+  - referencegrant.yaml
 
 # Blueprints: providers, applications and groups as code. The worker applies
 # every *.yaml key on start and whenever the ConfigMap changes (values.yaml,
@@ -23,6 +24,7 @@ configMapGenerator:
   - name: authentik-blueprints
     files:
       - blueprints/groups.yaml
+      - blueprints/media.yaml
       - blueprints/open-family-finance.yaml
       - blueprints/open-nutrilog.yaml
       - blueprints/open-strength.yaml
