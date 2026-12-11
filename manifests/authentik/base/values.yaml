@@ -25,3 +25,8 @@ server:
 
 serviceAccount:
   create: true
+
+# See configMapGenerator in kustomization.yaml.
+blueprints:
+  configMaps:
+    - authentik-blueprints

@@ -17,3 +17,14 @@ data:
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
   TZ: "Europe/Amsterdam"
+  # Sign in through Authentik. The provider, application and the
+  # open-family-finance group come from the Authentik blueprint
+  # (manifests/authentik/base/blueprints); OIDC_CLIENT_SECRET is in
+  # open-family-finance-secrets. Add users to that group in Authentik.
+  AUTH_MODE: "oidc"
+  APP_URL: "https://geldzaken.lan.stamx.nl"
+  OIDC_ISSUER_URL: "https://auth.lan.stamx.nl/application/o/open-family-finance/"
+  OIDC_CLIENT_ID: "open-family-finance"
+  ALLOWED_GROUPS: "open-family-finance"
+  # auth.lan.stamx.nl has a certificate from the Stamx CA (ConfigMap stamx-ca).
+  NODE_EXTRA_CA_CERTS: "/etc/ssl/stamx/ca.crt"

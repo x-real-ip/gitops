@@ -27,11 +27,6 @@ spec:
                 configMapKeyRef:
                   name: open-family-finance-config
                   key: BACKEND_URL
-            - name: API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: open-family-finance-secrets
-                  key: API_TOKEN
             - name: LANGUAGE
               valueFrom:
                 configMapKeyRef:
@@ -85,11 +80,44 @@ spec:
                 secretKeyRef:
                   name: open-family-finance-secrets
                   key: DATABASE_URL
-            - name: API_TOKEN
+            # Sign in through Authentik, see the ConfigMap.
+            - name: AUTH_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: AUTH_MODE
+            - name: APP_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: APP_URL
+            - name: OIDC_ISSUER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: OIDC_ISSUER_URL
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: OIDC_CLIENT_ID
+            - name: ALLOWED_GROUPS
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: ALLOWED_GROUPS
+                  optional: true
+            - name: NODE_EXTRA_CA_CERTS
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: NODE_EXTRA_CA_CERTS
+                  optional: true
+            - name: OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: open-family-finance-secrets
-                  key: API_TOKEN
+                  key: OIDC_CLIENT_SECRET
             - name: PAPERLESS_ENABLED
               valueFrom:
                 configMapKeyRef:
@@ -168,6 +196,10 @@ spec:
                   name: open-family-finance-secrets
                   key: SMTP_FROM
                   optional: true
+          volumeMounts:
+            - name: stamx-ca
+              mountPath: /etc/ssl/stamx
+              readOnly: true
           ports:
             - name: api
               containerPort: 8080
@@ -190,3 +222,10 @@ spec:
             limits:
               cpu: 250m
               memory: 192Mi
+      volumes:
+        - name: stamx-ca
+          configMap:
+            name: stamx-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
