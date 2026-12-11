@@ -1,8 +1,8 @@
-# Radarr, Sonarr and Seerr: these apps have no OpenID Connect, so the
-# embedded outpost (in authentik-server) sits in front of them as a proxy. Their
-# HTTPRoutes send traffic to authentik-server, which lets only adults (see
-# groups.yaml) through to the app. The API paths are not gated: the apps check
-# their own API key or session there, so other apps and phone apps keep working.
+# Apps without OpenID Connect: the embedded outpost (in authentik-server) sits
+# in front of them as a proxy. Their HTTPRoutes send traffic to authentik-server,
+# which lets only adults (see groups.yaml) through to the app. Where an app
+# checks its own API key or session, the API paths are not gated, so other apps
+# and phone apps keep working. Other apps reach them through their Service.
 version: 1
 metadata:
   name: Media
@@ -103,6 +103,124 @@ entries:
       group: !Find [authentik_core.group, [name, adults]]
       enabled: true
 
+  - model: authentik_providers_proxy.proxyprovider
+    id: bazarr-provider
+    identifiers:
+      name: Bazarr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://bazarr.lan.stamx.nl
+      internal_host: http://bazarr.media.svc.cluster.local:6767
+      skip_path_regex: "^/api/"
+
+  - model: authentik_core.application
+    id: bazarr
+    identifiers:
+      slug: bazarr
+    attrs:
+      name: Bazarr
+      provider: !KeyOf bazarr-provider
+      meta_launch_url: https://bazarr.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf bazarr
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: prowlarr-provider
+    identifiers:
+      name: Prowlarr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://prowlarr.lan.stamx.nl
+      internal_host: http://prowlarr.media.svc.cluster.local:9696
+      skip_path_regex: "^/api/|^/[0-9]+/(api|download)|^/ping$"
+
+  - model: authentik_core.application
+    id: prowlarr
+    identifiers:
+      slug: prowlarr
+    attrs:
+      name: Prowlarr
+      provider: !KeyOf prowlarr-provider
+      meta_launch_url: https://prowlarr.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf prowlarr
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  # Everything is gated, RPC included: Transmission has no RPC password, and
+  # Radarr and Sonarr use the Service.
+  - model: authentik_providers_proxy.proxyprovider
+    id: transmission-provider
+    identifiers:
+      name: Transmission
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://transmission.lan.stamx.nl
+      internal_host: http://transmission.media.svc.cluster.local:9091
+
+  - model: authentik_core.application
+    id: transmission
+    identifiers:
+      slug: transmission
+    attrs:
+      name: Transmission
+      provider: !KeyOf transmission-provider
+      meta_launch_url: https://transmission.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf transmission
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  # Everything is gated: go2rtc has no login of its own. Home Assistant and
+  # Frigate use the Service.
+  - model: authentik_providers_proxy.proxyprovider
+    id: go2rtc-provider
+    identifiers:
+      name: go2rtc
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://go2rtc.lan.stamx.nl
+      internal_host: http://go2rtc-service.home-automation.svc.cluster.local:1984
+
+  - model: authentik_core.application
+    id: go2rtc
+    identifiers:
+      slug: go2rtc
+    attrs:
+      name: go2rtc
+      provider: !KeyOf go2rtc-provider
+      meta_launch_url: https://go2rtc.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf go2rtc
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
   # The embedded outpost serves only the providers listed here. This list is
   # the whole list: a proxy provider in another blueprint must be added here.
   - model: authentik_outposts.outpost
@@ -113,3 +231,7 @@ entries:
         - !KeyOf radarr-provider
         - !KeyOf sonarr-provider
         - !KeyOf seerr-provider
+        - !KeyOf bazarr-provider
+        - !KeyOf prowlarr-provider
+        - !KeyOf transmission-provider
+        - !KeyOf go2rtc-provider
