@@ -23,24 +23,3 @@ spec:
         - path:
             type: PathPrefix
             value: /
----
-# The old name. The outpost knows only seerr.lan.stamx.nl, so send it there.
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: jellyseerr-redirect
-  labels:
-    gateway: private
-spec:
-  parentRefs:
-    - name: private
-      namespace: gateway-private
-      sectionName: https
-  hostnames:
-    - jellyseerr.lan.stamx.nl
-  rules:
-    - filters:
-        - type: RequestRedirect
-          requestRedirect:
-            hostname: seerr.lan.stamx.nl
-            statusCode: 301
