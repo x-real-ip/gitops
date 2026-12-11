@@ -5,7 +5,7 @@ kind: Kustomization
 helmCharts:
   - name: authentik
     repo: https://charts.goauthentik.io
-    version: 2026.8.5
+    version: 2026.11.0
     releaseName: authentik
     namespace: tools
     valuesFile: values.yaml
