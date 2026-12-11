@@ -109,7 +109,7 @@ spec:
                   key: REDIS_HOSTNAME
             - name: TRANSFORMERS_CACHE
               value: /cache
-          image: ghcr.io/immich-app/immich-machine-learning:v3.0.0
+          image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -208,7 +208,7 @@ spec:
                 configMapKeyRef:
                   name: immich-env
                   key: REDIS_HOSTNAME
-          image: ghcr.io/immich-app/immich-server:v3.0.0
+          image: ghcr.io/immich-app/immich-server:v3.4.2
           securityContext:
             runAsUser: 1000
           imagePullPolicy: IfNotPresent
