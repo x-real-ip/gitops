@@ -9,7 +9,7 @@ namespace: home-automation
 images:
   - name: ghcr.io/xirixiz/dsmr-reader-docker
     newName: ghcr.io/xirixiz/dsmr-reader-docker
-    newTag: 6.2.0
+    newTag: 6.2.3
 
 labels:
   - includeSelectors: true
