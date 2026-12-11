@@ -20,6 +20,7 @@ resources:
 configMapGenerator:
   - name: authentik-blueprints
     files:
+      - blueprints/groups.yaml
       - blueprints/open-family-finance.yaml
     options:
       disableNameSuffixHash: true
