@@ -1,0 +1,115 @@
+# Radarr, Sonarr and Seerr: these apps have no OpenID Connect, so the
+# embedded outpost (in authentik-server) sits in front of them as a proxy. Their
+# HTTPRoutes send traffic to authentik-server, which lets only adults (see
+# groups.yaml) through to the app. The API paths are not gated: the apps check
+# their own API key or session there, so other apps and phone apps keep working.
+version: 1
+metadata:
+  name: Media
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  # The groups must exist before the bindings below can refer to them.
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        path: mounted/cm-authentik-blueprints/groups.yaml
+      required: true
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: radarr-provider
+    identifiers:
+      name: Radarr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://radarr.lan.stamx.nl
+      internal_host: http://radarr.media.svc.cluster.local:7878
+      skip_path_regex: "^/(api|feed)/|^/ping$"
+
+  - model: authentik_core.application
+    id: radarr
+    identifiers:
+      slug: radarr
+    attrs:
+      name: Radarr
+      provider: !KeyOf radarr-provider
+      meta_launch_url: https://radarr.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf radarr
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: sonarr-provider
+    identifiers:
+      name: Sonarr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://sonarr.lan.stamx.nl
+      internal_host: http://sonarr.media.svc.cluster.local:8989
+      skip_path_regex: "^/(api|feed)/|^/ping$"
+
+  - model: authentik_core.application
+    id: sonarr
+    identifiers:
+      slug: sonarr
+    attrs:
+      name: Sonarr
+      provider: !KeyOf sonarr-provider
+      meta_launch_url: https://sonarr.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf sonarr
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: seerr-provider
+    identifiers:
+      name: Seerr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://seerr.lan.stamx.nl
+      internal_host: http://seerr.media.svc.cluster.local:80
+      skip_path_regex: "^/api/v1/"
+
+  - model: authentik_core.application
+    id: seerr
+    identifiers:
+      slug: seerr
+    attrs:
+      name: Seerr
+      provider: !KeyOf seerr-provider
+      meta_launch_url: https://seerr.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf seerr
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
+  # The embedded outpost serves only the providers listed here. This list is
+  # the whole list: a proxy provider in another blueprint must be added here.
+  - model: authentik_outposts.outpost
+    identifiers:
+      managed: goauthentik.io/outposts/embedded
+    attrs:
+      providers:
+        - !KeyOf radarr-provider
+        - !KeyOf sonarr-provider
+        - !KeyOf seerr-provider
