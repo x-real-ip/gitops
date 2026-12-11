@@ -6,7 +6,7 @@ resources:
 
 images:
 - name: ghcr.io/x-real-ip/node-red
-  newTag: 5a09f5a4a87323c8eb0751caa236b06f0e661cfd
+  newTag: 6718ef8a49ba6828db255d52b077569e7c30761f
 
 namespace: home-automation
 
