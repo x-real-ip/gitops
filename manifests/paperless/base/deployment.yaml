@@ -93,9 +93,10 @@ spec:
                 secretKeyRef:
                   name: paperless-secret
                   key: PAPERLESS_SECRET_KEY
-            # Sign in through Authentik (blueprint paperless.yaml: adults only).
-            # Link an existing Paperless user once, under My Profile → Connect;
-            # signups stay off so a sign-in never makes a second, empty account.
+            # Sign in through Authentik only (blueprint paperless.yaml: adults
+            # only). A Paperless user must be linked to Authentik before it can
+            # sign in; signups stay off so a sign-in never makes a second, empty
+            # account. The Django admin and the API (apps) still take a password.
             - name: PAPERLESS_APPS
               value: "allauth.socialaccount.providers.openid_connect"
             - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
@@ -109,6 +110,10 @@ spec:
               value: "false"
             - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
               value: "false"
+            - name: PAPERLESS_DISABLE_REGULAR_LOGIN
+              value: "true"
+            - name: PAPERLESS_REDIRECT_LOGIN_TO_SSO
+              value: "true"
             - name: REQUESTS_CA_BUNDLE
               value: /ca-bundle/ca-bundle.pem
           ports:
