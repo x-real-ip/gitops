@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>x-real-ip/github-actions:renovate-preset"],
+  "ignorePaths": ["manifests/argocd/install.yaml"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^manifests/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Manifests pulled from raw.githubusercontent.com/<owner>/<repo>/<tag>/ (Argo CD, NGINX Gateway Fabric).",
+      "managerFilePatterns": ["/^manifests/.+/kustomization\\.ya?ml$/"],
+      "matchStrings": ["https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentValue>v[^/\\s]+)/"],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Immich server and machine learning must run the same version.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "groupName": "Immich"
+    },
+    {
+      "description": "Immich's Postgres image needs a matching Immich release and a data migration: upgrade by hand.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "enabled": false
+    }
+  ]
+}
