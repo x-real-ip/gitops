@@ -1,0 +1,51 @@
+# Open Nutrilog: OAuth2/OpenID provider and application, for user Coen only (the app
+# keeps one person's data). The client secret is read from the
+# authentik-oidc-clients secret, mounted in the worker at /oidc-clients; the
+# app has the same value as OIDC_CLIENT_SECRET in open-nutrilog-secrets.
+version: 1
+metadata:
+  name: Open Nutrilog
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider
+    identifiers:
+      name: Open Nutrilog
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      # Must be listed: a provider made by a blueprint allows no grant type
+      # at all, and Authentik then refuses every sign-in.
+      grant_types:
+        - authorization_code
+      client_id: open-nutrilog
+      client_secret: !File /oidc-clients/open-nutrilog
+      redirect_uris:
+        - matching_mode: strict
+          url: https://nutrilog.lan.stamx.nl/api/auth/oidc/callback
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      include_claims_in_id_token: true
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+
+  - model: authentik_core.application
+    id: application
+    identifiers:
+      slug: open-nutrilog
+    attrs:
+      name: Open Nutrilog
+      provider: !KeyOf provider
+      meta_launch_url: https://nutrilog.lan.stamx.nl/
+
+  # Only Coen may sign in.
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf application
+      order: 0
+    attrs:
+      user: !Find [authentik_core.user, [username, Coen]]
+      enabled: true

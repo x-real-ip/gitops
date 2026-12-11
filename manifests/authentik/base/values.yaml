@@ -30,3 +30,16 @@ serviceAccount:
 blueprints:
   configMaps:
     - authentik-blueprints
+
+# OAuth2 client secrets as files, for !File in the blueprints. A mounted secret
+# is updated in place, so a new client needs no worker restart; and the worker
+# only starts once the secret exists.
+worker:
+  volumes:
+    - name: oidc-clients
+      secret:
+        secretName: authentik-oidc-clients
+  volumeMounts:
+    - name: oidc-clients
+      mountPath: /oidc-clients
+      readOnly: true

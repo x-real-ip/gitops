@@ -13,9 +13,10 @@ data:
   TZ: "Europe/Amsterdam"
   # The migrate init container runs the migrations; the app doesn't.
   MIGRATE_ON_START: "false"
-  # password until Authentik is set up; then oidc (needs OIDC_CLIENT_ID below
-  # and OIDC_CLIENT_SECRET in open-nutrilog-secrets, and ConfigMap stamx-ca).
-  AUTH_MODE: "password"
+  # Sign in through Authentik. The provider and application come from the
+  # Authentik blueprint (manifests/authentik/base/blueprints/open-nutrilog.yaml),
+  # which lets only user Coen in; OIDC_CLIENT_SECRET is in open-nutrilog-secrets.
+  AUTH_MODE: "oidc"
   # The AI is optional: without ANTHROPIC_API_KEY (in open-nutrilog-secrets)
   # everything works, without describing/photographing meals. Calls go to
   # api.anthropic.com, so the pod needs outbound internet for it. The AI
@@ -23,7 +24,6 @@ data:
   AI_PROVIDER: "anthropic"
   AI_MODEL: "claude-sonnet-5-5"
   OIDC_ISSUER_URL: "https://auth.lan.stamx.nl/application/o/open-nutrilog/"
-  # Placeholder until the Authentik provider exists.
   OIDC_CLIENT_ID: "open-nutrilog"
   # The link with Open Strength (tokens in open-nutrilog-secrets). Remove to unlink.
   STRENGTH_URL: "http://open-strength.tools.svc.cluster.local"

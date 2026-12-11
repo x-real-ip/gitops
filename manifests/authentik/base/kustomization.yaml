@@ -13,6 +13,8 @@ helmCharts:
 resources:
   - cluster.yaml
   - sealedsecret.yaml
+  # Client secrets of the OAuth2 providers, read by the blueprints with !File.
+  - sealedsecret-oidc-clients.yaml
 
 # Blueprints: providers, applications and groups as code. The worker applies
 # every *.yaml key on start and whenever the ConfigMap changes (values.yaml,
@@ -22,5 +24,7 @@ configMapGenerator:
     files:
       - blueprints/groups.yaml
       - blueprints/open-family-finance.yaml
+      - blueprints/open-nutrilog.yaml
+      - blueprints/open-strength.yaml
     options:
       disableNameSuffixHash: true
