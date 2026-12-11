@@ -24,3 +24,8 @@ entries:
     attrs:
       parents:
         - !KeyOf family
+  # Admins of the cluster and its tools (Argo CD). Not part of family: being
+  # an admin says nothing about who someone is.
+  - model: authentik_core.group
+    identifiers:
+      name: admins
