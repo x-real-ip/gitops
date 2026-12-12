@@ -131,6 +131,9 @@ spec:
                   name: depart-secrets
                   key: OIDC_CLIENT_SECRET
                   optional: true
+            # Trust the Stamx CA for outbound TLS: OIDC to auth.lan.stamx.nl.
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/ssl/stamx/ca.crt
             - name: API_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -167,10 +170,21 @@ spec:
           volumeMounts:
             - name: documents
               mountPath: /data/documents
+            - name: stamx-ca
+              mountPath: /etc/ssl/stamx
+              readOnly: true
       volumes:
         - name: documents
           persistentVolumeClaim:
             claimName: pvc-truenas-iscsi-depart-documents
+        # Optional so the api still starts without it; only OIDC needs the CA.
+        - name: stamx-ca
+          configMap:
+            name: stamx-ca
+            optional: true
+            items:
+              - key: ca.crt
+                path: ca.crt
 
 ---
 kind: Deployment
