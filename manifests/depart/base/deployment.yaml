@@ -107,6 +107,30 @@ spec:
                 secretKeyRef:
                   name: depart-secrets
                   key: DATABASE_URL
+            - name: OIDC_ISSUER
+              valueFrom:
+                configMapKeyRef:
+                  name: depart-config
+                  key: OIDC_ISSUER
+                  optional: true
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: depart-config
+                  key: OIDC_CLIENT_ID
+                  optional: true
+            - name: PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: depart-config
+                  key: PUBLIC_URL
+                  optional: true
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: depart-secrets
+                  key: OIDC_CLIENT_SECRET
+                  optional: true
             - name: API_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -183,11 +207,6 @@ spec:
                   name: depart-config
                   key: APP_TITLE
                   optional: true
-            - name: API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: depart-secrets
-                  key: API_TOKEN
           ports:
             - name: http
               containerPort: 80

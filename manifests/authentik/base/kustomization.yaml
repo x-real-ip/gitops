@@ -24,6 +24,7 @@ configMapGenerator:
   - name: authentik-blueprints
     files:
       - blueprints/argocd.yaml
+      - blueprints/depart.yaml
       - blueprints/groups.yaml
       - blueprints/immich.yaml
       - blueprints/media.yaml
