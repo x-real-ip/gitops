@@ -21,3 +21,10 @@ data:
   ROUTING_URL: "https://router.project-osrm.org"
   ADDRESS_AUTOCOMPLETE_URL: "https://photon.komoot.io/api/"
   EXTERN_CACHE_MINUTES: "30"
+  # Sign in through Authentik. The provider and application come from the
+  # Authentik blueprint (manifests/authentik/base/blueprints/depart.yaml),
+  # which lets only the adults group in; OIDC_CLIENT_SECRET is in
+  # depart-secrets. The redirect URI is <PUBLIC_URL>/api/auth/callback.
+  OIDC_ISSUER: "https://auth.lan.stamx.nl/application/o/depart/"
+  OIDC_CLIENT_ID: "depart"
+  PUBLIC_URL: "https://vakantie.lan.stamx.nl"
