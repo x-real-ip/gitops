@@ -23,7 +23,9 @@ resources:
 configMapGenerator:
   - name: authentik-blueprints
     files:
+      - blueprints/argocd.yaml
       - blueprints/groups.yaml
+      - blueprints/immich.yaml
       - blueprints/media.yaml
       - blueprints/open-family-finance.yaml
       - blueprints/open-nutrilog.yaml

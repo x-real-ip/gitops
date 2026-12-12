@@ -7,7 +7,9 @@ namespace: argocd
 resources:
   - ../base
   - httproute.yaml
+  - sealedsecret-oidc.yaml
 
 patches:
   - path: patch_configmap_argocd-cm.yaml
   - path: patch_configmap_argocd-cmd-params-cm.yaml
+  - path: patch_configmap_argocd-rbac-cm.yaml

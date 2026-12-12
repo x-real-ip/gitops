@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+data:
+  # Members of the Authentik group admins (from the groups claim) are admins
+  # here too. Anyone else who signs in gets no rights.
+  policy.csv: |
+    g, admins, role:admin
+  policy.default: ""

@@ -203,6 +203,9 @@ spec:
                 configMapKeyRef:
                   name: immich-env
                   key: IMMICH_MACHINE_LEARNING_URL
+            # Trust the Stamx CA for outbound TLS, e.g. OIDC to auth.lan.stamx.nl.
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/ssl/stamx/ca.crt
             - name: REDIS_HOSTNAME
               valueFrom:
                 configMapKeyRef:
@@ -246,11 +249,20 @@ spec:
               mountPath: /config
             - name: data
               mountPath: /data
+            - name: stamx-ca
+              mountPath: /etc/ssl/stamx
+              readOnly: true
           resources: {}
       volumes:
         - name: config
           secret:
             secretName: immich-config
+        - name: stamx-ca
+          configMap:
+            name: stamx-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
         - name: data
           persistentVolumeClaim:
             claimName: pvc-truenas-nfs-immich-library
