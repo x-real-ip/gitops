@@ -23,7 +23,7 @@ data:
   EXTERN_CACHE_MINUTES: "30"
   # Sign in through Authentik. The provider and application come from the
   # Authentik blueprint (manifests/authentik/base/blueprints/depart.yaml),
-  # which lets only the adults group in; OIDC_CLIENT_SECRET is in
+  # which lets the family group in; OIDC_CLIENT_SECRET is in
   # depart-secrets. The redirect URI is <PUBLIC_URL>/api/auth/callback.
   OIDC_ISSUER: "https://auth.lan.stamx.nl/application/o/depart/"
   OIDC_CLIENT_ID: "depart"

@@ -1,5 +1,5 @@
-# Depart: OAuth2/OpenID provider and application. The app keeps passport scans
-# and other travel documents, so only adults may sign in. The client secret is
+# Depart: OAuth2/OpenID provider and application. The whole family travels and
+# uses it (packing lists, tasks), so everyone in family may sign in. The client secret is
 # read from the authentik-oidc-clients secret, mounted in the worker at
 # /oidc-clients; the app has the same value as OIDC_CLIENT_SECRET in
 # depart-secrets.
@@ -47,5 +47,5 @@ entries:
       target: !KeyOf application
       order: 0
     attrs:
-      group: !Find [authentik_core.group, [name, adults]]
+      group: !Find [authentik_core.group, [name, family]]
       enabled: true
