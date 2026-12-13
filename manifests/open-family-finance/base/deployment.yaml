@@ -118,6 +118,14 @@ spec:
                   name: open-family-finance-config
                   key: ADMIN_GROUPS
                   optional: true
+            # Encrypts passwords and tokens set on the settings page. Keep it:
+            # without it those can't be read back (they then count as not set).
+            - name: SETTINGS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: open-family-finance-secrets
+                  key: SETTINGS_KEY
+                  optional: true
             - name: PAPERLESS_ENABLED
               valueFrom:
                 configMapKeyRef:
