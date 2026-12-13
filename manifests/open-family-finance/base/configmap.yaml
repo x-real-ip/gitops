@@ -25,5 +25,8 @@ data:
   APP_URL: "https://geldzaken.lan.stamx.nl"
   OIDC_ISSUER_URL: "https://auth.lan.stamx.nl/application/o/open-family-finance/"
   OIDC_CLIENT_ID: "open-family-finance"
+  # Who may change the settings in the app (needs a version with the
+  # settings page; older versions ignore it).
+  ADMIN_GROUPS: "adults"
   # auth.lan.stamx.nl has a certificate from the Stamx CA (ConfigMap stamx-ca).
   NODE_EXTRA_CA_CERTS: "/etc/ssl/stamx/ca.crt"

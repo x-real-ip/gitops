@@ -112,6 +112,12 @@ spec:
                 secretKeyRef:
                   name: open-family-finance-secrets
                   key: OIDC_CLIENT_SECRET
+            - name: ADMIN_GROUPS
+              valueFrom:
+                configMapKeyRef:
+                  name: open-family-finance-config
+                  key: ADMIN_GROUPS
+                  optional: true
             - name: PAPERLESS_ENABLED
               valueFrom:
                 configMapKeyRef:
