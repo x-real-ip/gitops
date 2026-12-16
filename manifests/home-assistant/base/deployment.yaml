@@ -54,6 +54,14 @@ spec:
               value: "1000"
             - name: PGID
               value: "2000"
+          # Up to 10 minutes to start; the liveness probe only runs after that.
+          startupProbe:
+            httpGet:
+              path: /manifest.json
+              port: 8123
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /manifest.json
