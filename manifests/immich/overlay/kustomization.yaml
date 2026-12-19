@@ -12,7 +12,7 @@ images:
   newTag: v3.4.3
 - name: ghcr.io/immich-app/immich-server
   newName: ghcr.io/immich-app/immich-server
-  newTag: v3.4.3
+  newTag: v4.0.0
 
 labels:
 - includeSelectors: true
