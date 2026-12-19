@@ -1,0 +1,2 @@
+# Helm charts kustomize downloads when rendering locally (kustomize build --enable-helm).
+manifests/**/charts/

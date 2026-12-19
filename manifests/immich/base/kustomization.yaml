@@ -1,12 +1,21 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+
+helmCharts:
+  - name: immich
+    repo: oci://ghcr.io/immich-app/immich-charts
+    version: 0.13.4
+    releaseName: immich
+    namespace: tools
+    valuesFile: values.yaml
+    apiVersions:
+      - gateway.networking.k8s.io/v1/HTTPRoute
+
 resources:
   - clientsettingspolicy.yaml
   - configmap.yaml
-  - deployment.yaml
-  - httproute.yaml
+  - database.yaml
   - persistentvolume.yaml
   - persistentvolumeclaim.yaml
   - sealedsecret.yaml
-  - service.yaml

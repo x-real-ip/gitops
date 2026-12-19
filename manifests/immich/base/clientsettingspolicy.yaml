@@ -11,7 +11,7 @@ spec:
   targetRef:
     group: gateway.networking.k8s.io
     kind: HTTPRoute
-    name: immich
+    name: immich-server
   body:
     maxSize: "50g"
     timeout: "600s"

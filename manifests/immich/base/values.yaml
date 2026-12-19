@@ -1,0 +1,99 @@
+## This chart relies on the common library chart from bjw-s
+## You can find it at https://github.com/bjw-s-labs/helm-charts/tree/common-5.0.1/charts/library/common
+## Refer there for more detail about the supported values
+
+# These entries are shared between all the Immich components
+
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          tag: v3.4.3
+        env:
+          # Add the env vars to connect to your database here. see the example below
+          #
+          # DB_HOSTNAME: immich-postgresql-rw
+          # DB_USERNAME: immich
+          # DB_DATABASE_NAME: immich
+          # DB_PASSWORD:
+          #   valueFrom:
+          #     secretKeyRef:
+          #       name: immich-postgres-user
+          #       key: password
+          DB_HOSTNAME: immich-database
+          DB_USERNAME:
+            valueFrom:
+              configMapKeyRef:
+                name: immich-env
+                key: DB_USERNAME
+          DB_DATABASE_NAME:
+            valueFrom:
+              configMapKeyRef:
+                name: immich-env
+                key: DB_DATABASE_NAME
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: immich-secret-env
+                key: DB_PASSWORD
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+
+immich:
+  persistence:
+    # Main data store for all photos shared between different components.
+    library:
+      # Automatically creating the library volume is not supported by this chart
+      # You have to specify an existing PVC to use
+      existingClaim: pvc-truenas-nfs-immich-library
+  # Sets the resource Kind to store configuration in. Must be either ConfigMap or Secret.
+  configurationKind: Secret
+
+  # Specify existing configuration resource name here to skip creation of a new one
+  existingConfiguration: immich-config
+
+# Dependencies
+
+valkey:
+  enabled: true
+
+# Immich components
+
+server:
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            NODE_EXTRA_CA_CERTS: /etc/ssl/stamx/ca.crt
+          securityContext:
+            runAsUser: 1000
+  route:
+    main:
+      enabled: true
+      kind: HTTPRoute
+      labels:
+        gateway: private
+      hostnames:
+        - photos.lan.stamx.nl
+      parentRefs:
+        - name: private
+          namespace: gateway-private
+          sectionName: http
+        - name: private
+          namespace: gateway-private
+          sectionName: https
+  persistence:
+    stamx-ca:
+      enabled: true
+      type: configMap
+      name: stamx-ca
+      items:
+        - key: ca.crt
+          path: ca.crt
+      globalMounts:
+        - path: /etc/ssl/stamx
+          readOnly: true
