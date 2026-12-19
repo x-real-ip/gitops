@@ -1,6 +1,6 @@
 ---
 # Lets HTTPRoutes in these namespaces send traffic to authentik-server, whose
-# embedded outpost proxies the app (see blueprints/media.yaml).
+# embedded outpost proxies the app (see blueprints/proxy.yaml).
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
