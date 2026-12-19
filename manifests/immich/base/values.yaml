@@ -9,7 +9,7 @@ controllers:
     containers:
       main:
         image:
-          tag: v3.4.3
+          tag: v4.0.0
         env:
           # Add the env vars to connect to your database here. see the example below
           #
@@ -65,7 +65,6 @@ valkey:
 server:
   controllers:
     main:
-      replicas: 0
       containers:
         main:
           env:
@@ -88,6 +87,9 @@ server:
           namespace: gateway-private
           sectionName: https
   persistence:
+    cache:
+      enabled: true
+      type: emptyDir
     stamx-ca:
       enabled: true
       type: configMap
@@ -98,8 +100,3 @@ server:
       globalMounts:
         - path: /etc/ssl/stamx
           readOnly: true
-
-machine-learning:
-  controllers:
-    main:
-      replicas: 0
