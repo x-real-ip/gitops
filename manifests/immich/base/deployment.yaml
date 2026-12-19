@@ -211,7 +211,7 @@ spec:
                 configMapKeyRef:
                   name: immich-env
                   key: REDIS_HOSTNAME
-          image: ghcr.io/immich-app/immich-server:v3.4.3
+          image: ghcr.io/immich-app/immich-server:v4.0.0
           securityContext:
             runAsUser: 1000
           imagePullPolicy: IfNotPresent
