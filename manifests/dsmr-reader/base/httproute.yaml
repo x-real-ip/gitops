@@ -14,5 +14,6 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: dsmr-reader
+        - name: authentik-server
+          namespace: tools
           port: 80

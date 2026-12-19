@@ -221,6 +221,35 @@ entries:
       group: !Find [authentik_core.group, [name, adults]]
       enabled: true
 
+  - model: authentik_providers_proxy.proxyprovider
+    id: dsmr-reader-provider
+    identifiers:
+      name: DSMR-reader
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, stamx-application-authorization]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: proxy
+      external_host: https://dsmr-reader.lan.stamx.nl
+      internal_host: http://dsmr-reader.home-automation.svc.cluster.local:80
+      skip_path_regex: "^/api/"
+
+  - model: authentik_core.application
+    id: dsmr-reader
+    identifiers:
+      slug: dsmr-reader
+    attrs:
+      name: DSMR-reader
+      provider: !KeyOf dsmr-reader-provider
+      meta_launch_url: https://dsmr-reader.lan.stamx.nl/
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf dsmr-reader
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, adults]]
+      enabled: true
+
   # The embedded outpost serves only the providers listed here. This list is
   # the whole list: a proxy provider in another blueprint must be added here.
   - model: authentik_outposts.outpost
@@ -235,3 +264,4 @@ entries:
         - !KeyOf prowlarr-provider
         - !KeyOf transmission-provider
         - !KeyOf go2rtc-provider
+        - !KeyOf dsmr-reader-provider
