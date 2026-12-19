@@ -12,6 +12,14 @@
       "managerFilePatterns": ["/^manifests/.+/kustomization\\.ya?ml$/"],
       "matchStrings": ["https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentValue>v[^/\\s]+)/"],
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Immich version in the chart's values (server and machine learning share it).",
+      "managerFilePatterns": ["/^manifests/immich/base/values\\.yaml$/"],
+      "matchStrings": ["image:\\s+tag: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "ghcr.io/immich-app/immich-server",
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [

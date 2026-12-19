@@ -6,14 +6,6 @@ resources:
 
 namespace: tools
 
-images:
-- name: ghcr.io/immich-app/immich-machine-learning
-  newName: ghcr.io/immich-app/immich-machine-learning
-  newTag: v3.4.3
-- name: ghcr.io/immich-app/immich-server
-  newName: ghcr.io/immich-app/immich-server
-  newTag: v3.4.3
-
 labels:
 - includeSelectors: true
   pairs:

@@ -2,7 +2,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# Immich server, machine learning and valkey from the official chart.
 helmCharts:
   - name: immich
     repo: oci://ghcr.io/immich-app/immich-charts
@@ -10,11 +9,9 @@ helmCharts:
     releaseName: immich
     namespace: tools
     valuesFile: values.yaml
-    # Rendering has no cluster to ask: without this the route gets v1alpha2.
     apiVersions:
       - gateway.networking.k8s.io/v1/HTTPRoute
 
-# What the chart doesn't provide.
 resources:
   - clientsettingspolicy.yaml
   - configmap.yaml

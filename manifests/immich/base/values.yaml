@@ -1,21 +1,28 @@
-# Values for the official Immich chart (oci://ghcr.io/immich-app/immich-charts/immich),
-# rendered by kustomize (see kustomization.yaml). The chart builds on the bjw-s
-# common library: https://bjw-s-labs.github.io/helm-charts/docs/common-library/
-#
-# Not in the chart, so kept as plain manifests next to it: the database
-# (database.yaml), the volumes, the secrets and the upload size policy.
-# Image versions are set in the overlay (images:), where Renovate updates them.
+## This chart relies on the common library chart from bjw-s
+## You can find it at https://github.com/bjw-s-labs/helm-charts/tree/common-5.0.1/charts/library/common
+## Refer there for more detail about the supported values
 
-# Shared by every component (server, machine learning, valkey).
-defaultPodOptions:
-  automountServiceAccountToken: false
-  enableServiceLinks: false
+# These entries are shared between all the Immich components
 
 controllers:
   main:
     containers:
       main:
+        image:
+          tag: v3.4.3
         env:
+          REDIS_HOSTNAME: '{{ printf "%s-valkey" .Release.Name }}'
+          IMMICH_MACHINE_LEARNING_URL: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
+          # Add the env vars to connect to your database here. see the example below
+          #
+          # DB_HOSTNAME: immich-postgresql-rw
+          # DB_USERNAME: immich
+          # DB_DATABASE_NAME: immich
+          # DB_PASSWORD:
+          #   valueFrom:
+          #     secretKeyRef:
+          #       name: immich-postgres-user
+          #       key: password
           DB_HOSTNAME: immich-database
           DB_USERNAME:
             valueFrom:
@@ -33,39 +40,87 @@ controllers:
                 name: immich-secret-env
                 key: DB_PASSWORD
 
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+
 immich:
+  metrics:
+    # Enabling this will create the service monitors needed to monitor immich with the prometheus operator
+    enabled: false
   persistence:
+    # Main data store for all photos shared between different components.
     library:
+      # Automatically creating the library volume is not supported by this chart
+      # You have to specify an existing PVC to use
       existingClaim: pvc-truenas-nfs-immich-library
-  # immich-config.yaml comes from the SealedSecret immich-config (it holds
-  # the OAuth client secret and SMTP credentials).
+  # configuration is immich-config.json converted to yaml. Ignored if existingConfiguration is set.
+  # ref: https://immich.app/docs/install/config-file/
+  #
+  configuration: {}
+    # trash:
+    #   enabled: false
+    #   days: 30
+    # storageTemplate:
+    #   enabled: true
+    #   template: "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}"
+  # Sets the resource Kind to store configuration in. Must be either ConfigMap or Secret.
   configurationKind: Secret
+
+  # Specify existing configuration resource name here to skip creation of a new one
+  # existingConfiguration:
   existingConfiguration: immich-config
+
+# Dependencies
 
 valkey:
   enabled: true
-
-server:
   controllers:
     main:
       containers:
         main:
+          image:
+            repository: docker.io/valkey/valkey
+            tag: 9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
+            pullPolicy: IfNotPresent
+  persistence:
+    data:
+      enabled: true
+      type: emptyDir
+      # Optional: to keep job queues persistent, replace `type: emptyDir` above with:
+      #   type: persistentVolumeClaim
+      #   size: 1Gi
+      #   accessMode: ReadWriteOnce
+      #   # storageClass: your-class
+
+# Immich components
+
+server:
+  enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          image:
+            repository: ghcr.io/immich-app/immich-server
+            pullPolicy: IfNotPresent
           env:
-            # Trust the Stamx CA for outbound TLS, e.g. OIDC to auth.lan.stamx.nl.
             NODE_EXTRA_CA_CERTS: /etc/ssl/stamx/ca.crt
           securityContext:
             runAsUser: 1000
-  persistence:
-    stamx-ca:
-      enabled: true
-      type: configMap
-      name: stamx-ca
-      items:
-        - key: ca.crt
-          path: ca.crt
-      globalMounts:
-        - path: /etc/ssl/stamx
-          readOnly: true
+  ingress:
+    main:
+      enabled: false
+      annotations:
+        # proxy-body-size is set to 0 to remove the body limit on file uploads
+        nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      hosts:
+        - host: immich.local
+          paths:
+            - path: "/"
+              service:
+                identifier: main
+      tls: []
   route:
     main:
       enabled: true
@@ -81,6 +136,37 @@ server:
         - name: private
           namespace: gateway-private
           sectionName: https
+  persistence:
+    stamx-ca:
+      enabled: true
+      type: configMap
+      name: stamx-ca
+      items:
+        - key: ca.crt
+          path: ca.crt
+      globalMounts:
+        - path: /etc/ssl/stamx
+          readOnly: true
 
 machine-learning:
   enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          image:
+            repository: ghcr.io/immich-app/immich-machine-learning
+            pullPolicy: IfNotPresent
+          env:
+            TRANSFORMERS_CACHE: /cache
+            HF_XET_CACHE: /cache/huggingface-xet
+            MPLCONFIGDIR: /cache/matplotlib-config
+  persistence:
+    cache:
+      enabled: true
+      type: emptyDir
+      # Optional: to avoid downloading the ML models on every start, replace `type: emptyDir` above with:
+      #   type: persistentVolumeClaim
+      #   size: 10Gi
+      #   accessMode: ReadWriteMany
+      #   # storageClass: your-class

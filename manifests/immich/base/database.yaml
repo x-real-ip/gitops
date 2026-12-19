@@ -1,4 +1,3 @@
-# Immich's Postgres (with VectorChord). Not part of the Immich chart.
 ---
 apiVersion: apps/v1
 kind: Deployment
