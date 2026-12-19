@@ -11,8 +11,6 @@ controllers:
         image:
           tag: v3.4.3
         env:
-          REDIS_HOSTNAME: '{{ printf "%s-valkey" .Release.Name }}'
-          IMMICH_MACHINE_LEARNING_URL: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
           # Add the env vars to connect to your database here. see the example below
           #
           # DB_HOSTNAME: immich-postgresql-rw
@@ -45,82 +43,34 @@ defaultPodOptions:
   enableServiceLinks: false
 
 immich:
-  metrics:
-    # Enabling this will create the service monitors needed to monitor immich with the prometheus operator
-    enabled: false
   persistence:
     # Main data store for all photos shared between different components.
     library:
       # Automatically creating the library volume is not supported by this chart
       # You have to specify an existing PVC to use
       existingClaim: pvc-truenas-nfs-immich-library
-  # configuration is immich-config.json converted to yaml. Ignored if existingConfiguration is set.
-  # ref: https://immich.app/docs/install/config-file/
-  #
-  configuration: {}
-    # trash:
-    #   enabled: false
-    #   days: 30
-    # storageTemplate:
-    #   enabled: true
-    #   template: "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}"
   # Sets the resource Kind to store configuration in. Must be either ConfigMap or Secret.
   configurationKind: Secret
 
   # Specify existing configuration resource name here to skip creation of a new one
-  # existingConfiguration:
   existingConfiguration: immich-config
 
 # Dependencies
 
 valkey:
   enabled: true
-  controllers:
-    main:
-      containers:
-        main:
-          image:
-            repository: docker.io/valkey/valkey
-            tag: 9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
-            pullPolicy: IfNotPresent
-  persistence:
-    data:
-      enabled: true
-      type: emptyDir
-      # Optional: to keep job queues persistent, replace `type: emptyDir` above with:
-      #   type: persistentVolumeClaim
-      #   size: 1Gi
-      #   accessMode: ReadWriteOnce
-      #   # storageClass: your-class
 
 # Immich components
 
 server:
-  enabled: true
   controllers:
     main:
       containers:
         main:
-          image:
-            repository: ghcr.io/immich-app/immich-server
-            pullPolicy: IfNotPresent
           env:
             NODE_EXTRA_CA_CERTS: /etc/ssl/stamx/ca.crt
           securityContext:
             runAsUser: 1000
-  ingress:
-    main:
-      enabled: false
-      annotations:
-        # proxy-body-size is set to 0 to remove the body limit on file uploads
-        nginx.ingress.kubernetes.io/proxy-body-size: "0"
-      hosts:
-        - host: immich.local
-          paths:
-            - path: "/"
-              service:
-                identifier: main
-      tls: []
   route:
     main:
       enabled: true
@@ -147,26 +97,3 @@ server:
       globalMounts:
         - path: /etc/ssl/stamx
           readOnly: true
-
-machine-learning:
-  enabled: true
-  controllers:
-    main:
-      containers:
-        main:
-          image:
-            repository: ghcr.io/immich-app/immich-machine-learning
-            pullPolicy: IfNotPresent
-          env:
-            TRANSFORMERS_CACHE: /cache
-            HF_XET_CACHE: /cache/huggingface-xet
-            MPLCONFIGDIR: /cache/matplotlib-config
-  persistence:
-    cache:
-      enabled: true
-      type: emptyDir
-      # Optional: to avoid downloading the ML models on every start, replace `type: emptyDir` above with:
-      #   type: persistentVolumeClaim
-      #   size: 10Gi
-      #   accessMode: ReadWriteMany
-      #   # storageClass: your-class
