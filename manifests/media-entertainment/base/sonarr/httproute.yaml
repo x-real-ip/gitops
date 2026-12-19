@@ -15,7 +15,7 @@ spec:
       sectionName: https
   rules:
     # Through Authentik's embedded outpost, which lets only adults in and
-    # proxies to sonarr (manifests/authentik/base/blueprints/media.yaml).
+    # proxies to sonarr (manifests/authentik/base/blueprints/proxy.yaml).
     - backendRefs:
         - name: authentik-server
           namespace: tools

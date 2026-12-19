@@ -14,7 +14,7 @@ spec:
     - seerr.lan.stamx.nl
   rules:
     # Through Authentik's embedded outpost, which lets only adults in and
-    # proxies to seerr (manifests/authentik/base/blueprints/media.yaml).
+    # proxies to seerr (manifests/authentik/base/blueprints/proxy.yaml).
     - backendRefs:
         - name: authentik-server
           namespace: tools

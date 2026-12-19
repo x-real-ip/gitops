@@ -5,7 +5,7 @@
 # and phone apps keep working. Other apps reach them through their Service.
 version: 1
 metadata:
-  name: Media
+  name: Proxy
   labels:
     blueprints.goauthentik.io/instantiate: "true"
 entries:

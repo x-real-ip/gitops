@@ -27,10 +27,10 @@ configMapGenerator:
       - blueprints/depart.yaml
       - blueprints/groups.yaml
       - blueprints/immich.yaml
-      - blueprints/media.yaml
       - blueprints/open-family-finance.yaml
       - blueprints/open-nutrilog.yaml
       - blueprints/open-strength.yaml
       - blueprints/paperless.yaml
+      - blueprints/proxy.yaml
     options:
       disableNameSuffixHash: true
