@@ -7,6 +7,8 @@ metadata:
     app.kubernetes.io/name: immich-database
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: immich-database
@@ -17,7 +19,7 @@ spec:
     spec:
       containers:
         - name: immich-postgres
-          image: "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0"
+          image: "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade"
           imagePullPolicy: Always
           ports:
             - containerPort: 5432

@@ -65,6 +65,7 @@ valkey:
 server:
   controllers:
     main:
+      replicas: 0
       containers:
         main:
           env:
@@ -97,3 +98,8 @@ server:
       globalMounts:
         - path: /etc/ssl/stamx
           readOnly: true
+
+machine-learning:
+  controllers:
+    main:
+      replicas: 0
