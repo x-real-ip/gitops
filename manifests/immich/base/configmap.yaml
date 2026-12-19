@@ -1,4 +1,5 @@
 ---
+# Database name and user, shared by the database (database.yaml) and Immich (values.yaml).
 kind: ConfigMap
 apiVersion: v1
 metadata:
@@ -7,7 +8,4 @@ metadata:
     app.kubernetes.io/name: immich
 data:
   DB_DATABASE_NAME: "immich"
-  DB_HOSTNAME: "immich-database"
   DB_USERNAME: "immich"
-  IMMICH_MACHINE_LEARNING_URL: "http://immich-machine-learning:3003"
-  REDIS_HOSTNAME: "immich-valkey"

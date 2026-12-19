@@ -1,0 +1,86 @@
+# Values for the official Immich chart (oci://ghcr.io/immich-app/immich-charts/immich),
+# rendered by kustomize (see kustomization.yaml). The chart builds on the bjw-s
+# common library: https://bjw-s-labs.github.io/helm-charts/docs/common-library/
+#
+# Not in the chart, so kept as plain manifests next to it: the database
+# (database.yaml), the volumes, the secrets and the upload size policy.
+# Image versions are set in the overlay (images:), where Renovate updates them.
+
+# Shared by every component (server, machine learning, valkey).
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+
+controllers:
+  main:
+    containers:
+      main:
+        env:
+          DB_HOSTNAME: immich-database
+          DB_USERNAME:
+            valueFrom:
+              configMapKeyRef:
+                name: immich-env
+                key: DB_USERNAME
+          DB_DATABASE_NAME:
+            valueFrom:
+              configMapKeyRef:
+                name: immich-env
+                key: DB_DATABASE_NAME
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: immich-secret-env
+                key: DB_PASSWORD
+
+immich:
+  persistence:
+    library:
+      existingClaim: pvc-truenas-nfs-immich-library
+  # immich-config.yaml comes from the SealedSecret immich-config (it holds
+  # the OAuth client secret and SMTP credentials).
+  configurationKind: Secret
+  existingConfiguration: immich-config
+
+valkey:
+  enabled: true
+
+server:
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            # Trust the Stamx CA for outbound TLS, e.g. OIDC to auth.lan.stamx.nl.
+            NODE_EXTRA_CA_CERTS: /etc/ssl/stamx/ca.crt
+          securityContext:
+            runAsUser: 1000
+  persistence:
+    stamx-ca:
+      enabled: true
+      type: configMap
+      name: stamx-ca
+      items:
+        - key: ca.crt
+          path: ca.crt
+      globalMounts:
+        - path: /etc/ssl/stamx
+          readOnly: true
+  route:
+    main:
+      enabled: true
+      kind: HTTPRoute
+      labels:
+        gateway: private
+      hostnames:
+        - photos.lan.stamx.nl
+      parentRefs:
+        - name: private
+          namespace: gateway-private
+          sectionName: http
+        - name: private
+          namespace: gateway-private
+          sectionName: https
+
+machine-learning:
+  enabled: true
