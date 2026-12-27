@@ -147,6 +147,13 @@ spec:
                   name: open-strength-secrets
                   key: NUTRILOG_TOKEN
                   optional: true
+            # Lets Home Assistant read the activity points, and nothing else.
+            - name: HOME_ASSISTANT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: open-strength-secrets
+                  key: HOME_ASSISTANT_TOKEN
+                  optional: true
             # Trust the Stamx CA for outbound TLS, e.g. OIDC to auth.lan.stamx.nl.
             - name: NODE_EXTRA_CA_CERTS
               value: /etc/ssl/stamx/ca.crt
