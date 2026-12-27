@@ -6,7 +6,7 @@ resources:
 
 images:
 - name: ghcr.io/x-real-ip/open-strength
-  newTag: 1.19.1
+  newTag: 1.19.2
 
 namespace: tools
 
