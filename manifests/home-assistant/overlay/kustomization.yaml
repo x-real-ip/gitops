@@ -15,4 +15,4 @@ images:
 - name: docker.io/postgres
   newTag: "14"
 - name: ghcr.io/x-real-ip/home-assistant
-  newTag: d1d88eee926cb24fb24efb18831223657e001fe5
+  newTag: a8b1ebd3fdaab22bde4db28da6f67cc175404502
