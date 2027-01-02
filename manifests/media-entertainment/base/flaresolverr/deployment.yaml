@@ -49,10 +49,11 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 60
             timeoutSeconds: 5
-          # Chromium: about 200 MiB idle, more while it solves a challenge.
+          # Chromium: up to about 800 MiB per challenge, and Prowlarr can ask
+          # for more than one at a time. With 1Gi it was OOM killed.
           resources:
             requests:
               cpu: 50m
               memory: 256Mi
             limits:
-              memory: 1Gi
+              memory: 2Gi
